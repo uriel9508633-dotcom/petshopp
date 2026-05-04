@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PET SHOP AUAU</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* HERO */
+.hero {
+    background: linear-gradient(45deg, #ff914d, #ff6b00);
+    color: white;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+nav {
+    background: #333;
+    display: flex;
+    justify-content: center;
+}
+
+nav a {
+    color: white;
+    padding: 15px;
+    text-decoration: none;
+}
+
+nav a:hover {
+    background: #ff914d;
+}
+
+section {
+    padding: 40px;
+    text-align: center;
+}
+
+.servicos, .produtos {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.card {
+    width: 250px;
+    padding: 20px;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.agenda {
+    background: #fff3e6;
+}
+
+input, textarea {
+    width: 80%;
+    padding: 10px;
+    margin: 10px;
+}
+
+button {
+    background: #ff914d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+}
+
+footer {
+    background: #333;
+    color: white;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- APRESENTAÇÃO -->
+<div class="hero">
+    <h1>🐶 PET SHOP AUAU</h1>
+    <p>Cuidamos do seu pet com amor, carinho e profissionalismo.</p>
+    <p>Oferecemos banho, tosa, cuidados veterinários e muito mais!</p>
+</div>
+
+<!-- MENU -->
+<nav>
+    <a href="#servicos">Serviços</a>
+    <a href="#produtos">Produtos</a>
+    <a href="#agenda">Agendamento</a>
+    <a href="#contato">Contato</a>
+</nav>
+
+<!-- SERVIÇOS -->
+<section id="servicos">
+    <h2>O que fazemos</h2>
+
+    <div class="servicos">
+        <div class="card">
+            <img src="banner-banho-tosa-perguntas-frequentes.webp">
+            <h3>Banho e Tosa</h3>
+            <p>Higiene completa para seu pet.</p>
+        </div>
+
+        <div class="card">
+            <img src="gato.webp">
+            <h3>Veterinário</h3>
+            <p>Atendimento profissional e seguro.</p>
+        </div>
+
+        <div class="card">
+            <img src="Como-montar-um-hotel-para-cachorro.png.webp">
+            <h3>Hotel Pet</h3>
+            <p>Hospedagem com conforto e cuidado.</p>
+        </div>
+    </div>
+</section>
+
+<!-- PRODUTOS -->
+<section id="produtos">
+    <h2>Produtos</h2>
+
+    <div class="produtos">
+        <div class="card">
+            <img src="Racao-Pedigree-Caes-Adultos-Racas-Medias-e-Grandes-Carne-e-Vegetais-20kg-1.png">
+            <h3>Ração</h3>
+        </div>
+
+        <div class="card">
+            <img src="brinquedos.jpg">
+            <h3>Brinquedos</h3>
+        </div>
+
+        <div class="card">
+            <img src="combo_de_acessorios_pet_procurando_o_nemo_192_itens_2064_2_f483ad06b4b7508761d62e5a41eabdeb.webp">
+            <h3>Acessórios</h3>
+        </div>
+    </div>
+</section>
+
+<!-- AGENDAMENTO -->
+<section id="agenda" class="agenda">
+    <h2>Agendamento</h2>
+
+    <form id="formPet">
+        <input type="text" id="nomeDono" placeholder="Nome do dono" required><br>
+        <input type="text" id="nomePet" placeholder="Nome do pet" required><br>
+        <input type="text" id="tipoPet" placeholder="Tipo do pet" required><br>
+        <input type="date" id="data" required><br>
+        <input type="time" id="hora" required><br>
+        <button type="submit">Agendar</button>
+    </form>
+
+    <h3>Agendamentos</h3>
+    <ul id="listaPets"></ul>
+</section>
+
+<!-- CONTATO -->
+<section id="contato">
+    <h2>Fale Conosco</h2>
+
+    <form>
+        <input type="text" placeholder="Seu nome"><br>
+        <input type="email" placeholder="Seu email"><br>
+        <textarea placeholder="Mensagem"></textarea><br>
+        <button>Enviar</button>
+    </form>
+</section>
+
+<footer>
+    <p>© 2026 PET SHOP AUAU</p>
+</footer>
+
+<script>
+const formPet = document.getElementById("formPet");
+const listaPets = document.getElementById("listaPets");
+
+let pets = JSON.parse(localStorage.getItem("pets")) || [];
+
+function salvarPets() {
+    localStorage.setItem("pets", JSON.stringify(pets));
+}
+
+function horarioOcupado(data, hora) {
+    return pets.some(p => p.data === data && p.hora === hora);
+}
+
+function renderizarPets() {
+    listaPets.innerHTML = "";
+    pets.forEach((pet, index) => {
+        listaPets.innerHTML += `
+            <li>
+                ${pet.dono} | ${pet.nome} (${pet.tipo})<br>
+                📅 ${pet.data} às ${pet.hora}
+                <button onclick="removerPet(${index})">Remover</button>
+            </li>
+        `;
+    });
+}
+
+function removerPet(index) {
+    pets.splice(index, 1);
+    salvarPets();
+    renderizarPets();
+}
+
+formPet.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const dono = nomeDono.value;
+    const nome = nomePet.value;
+    const tipo = tipoPet.value;
+    const data = data.value;
+    const hora = hora.value;
+
+    if (horarioOcupado(data, hora)) {
+        alert("Esse horário já está ocupado!");
+        return;
+    }
+
+    pets.push({ dono, nome, tipo, data, hora });
+    salvarPets();
+    renderizarPets();
+
+    const msg = `Olá! Novo agendamento:%0A
+Dono: ${dono}%0A
+Pet: ${nome}%0A
+Tipo: ${tipo}%0A
+Data: ${data}%0A
+Hora: ${hora}`;
+
+    window.open(`https://wa.me/5599999999999?text=${msg}`, "_blank");
+
+    formPet.reset();
+});
+
+renderizarPets();
+</script>
+
+</body>
+</html>
